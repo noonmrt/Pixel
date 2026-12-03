@@ -92,14 +92,22 @@ public class BrokenSeal extends Item {
 		this.glyph = glyph;
 	}
 
+	public boolean completed = false;
+
 	public int maxShield( int armTier, int armLvl ){
-		// 5-15, based on equip tier and iron will
-		return 3 + 2*armTier + Dungeon.hero.pointsInTalent(Talent.IRON_WILL);
+		// 5-15, based on equip tier and iron will (+4 when completed)
+		return 3 + 2*armTier + Dungeon.hero.pointsInTalent(Talent.IRON_WILL) + (completed ? 4 : 0);
+	}
+
+	@Override
+	public String desc() {
+		return completed ? Messages.get(this, "complete_desc") : super.desc();
 	}
 
 	@Override
 	public ItemSprite.Glowing glowing() {
-		return glyph != null ? glyph.glowing() : null;
+		if (glyph != null) return glyph.glowing();
+		return completed ? new ItemSprite.Glowing( 0xFFE58A ) : null;
 	}
 
 	@Override
@@ -184,7 +192,8 @@ public class BrokenSeal extends Item {
 
 	@Override
 	public String name() {
-		return glyph != null ? glyph.name( super.name() ) : super.name();
+		String baseName = completed ? Messages.get(this, "complete_name") : super.name();
+		return glyph != null ? glyph.name( baseName ) : baseName;
 	}
 
 	@Override
@@ -230,17 +239,20 @@ public class BrokenSeal extends Item {
 	};
 
 	private static final String GLYPH = "glyph";
+	private static final String COMPLETED = "completed";
 
 	@Override
 	public void storeInBundle(Bundle bundle) {
 		super.storeInBundle(bundle);
 		bundle.put(GLYPH, glyph);
+		bundle.put(COMPLETED, completed);
 	}
 
 	@Override
 	public void restoreFromBundle(Bundle bundle) {
 		super.restoreFromBundle(bundle);
 		glyph = (Armor.Glyph)bundle.get(GLYPH);
+		completed = bundle.getBoolean(COMPLETED);
 	}
 
 	public static class WarriorShield extends ShieldBuff {
@@ -346,7 +358,8 @@ public class BrokenSeal extends Item {
 
 		public synchronized void activate() {
 			incShield(maxShield());
-			cooldown = Math.max(0, cooldown+COOLDOWN_START);
+			int cd = (armor != null && armor.checkSeal() != null && armor.checkSeal().completed) ? 100 : COOLDOWN_START;
+			cooldown = Math.max(0, cooldown + cd);
 			turnsSinceEnemies = 0;
 			initialShield = maxShield();
 		}

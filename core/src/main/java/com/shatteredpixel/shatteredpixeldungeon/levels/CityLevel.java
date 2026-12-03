@@ -24,13 +24,17 @@ package com.shatteredpixel.shatteredpixeldungeon.levels;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.LostInventory;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.AncientShrine;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Imp;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ElmoParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.ClothArmor;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.EscapeCrystal;
+import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.LevelTransition;
 import com.shatteredpixel.shatteredpixeldungeon.levels.painters.CityPainter;
 import com.shatteredpixel.shatteredpixeldungeon.levels.painters.Painter;
@@ -63,6 +67,7 @@ import com.watabou.noosa.audio.Music;
 import com.watabou.noosa.particles.Emitter;
 import com.watabou.noosa.particles.PixelParticle;
 import com.watabou.utils.Callback;
+import com.watabou.utils.PathFinder;
 import com.watabou.utils.PointF;
 import com.watabou.utils.Random;
 
@@ -191,6 +196,32 @@ public class CityLevel extends RegularLevel {
 	@Override
 	protected ArrayList<Room> initRooms() {
 		return Imp.Quest.spawn(super.initRooms());
+	}
+
+	@Override
+	protected void createMobs() {
+		super.createMobs();
+		if (Dungeon.depth == 16 && Dungeon.branch == 0
+				&& Dungeon.hero != null && Dungeon.hero.heroClass == HeroClass.CLERIC) {
+			int entrancePos = entrance();
+			int spawnPos = -1;
+			for (int offset : PathFinder.NEIGHBOURS8) {
+				int c = entrancePos + offset;
+				if (passable[c] && Actor.findChar(c) == null
+						&& map[c] != Terrain.EXIT && map[c] != Terrain.ENTRANCE) {
+					spawnPos = c;
+					break;
+				}
+			}
+			if (spawnPos == -1 && roomEntrance != null) {
+				spawnPos = pointToCell(roomEntrance.random());
+			}
+			if (spawnPos != -1) {
+				AncientShrine shrine = new AncientShrine();
+				shrine.pos = spawnPos;
+				mobs.add(shrine);
+			}
+		}
 	}
 	
 	@Override

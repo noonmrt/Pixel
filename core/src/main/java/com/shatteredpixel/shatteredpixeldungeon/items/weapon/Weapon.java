@@ -129,6 +129,7 @@ abstract public class Weapon extends KindOfWeapon {
 	protected float availableUsesToID = usesToID()/2f;
 	
 	public Enchantment enchantment;
+	public com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.OverclockEnchantment overclock;
 	public boolean enchantHardened = false;
 	public boolean curseInfusionBonus = false;
 	public boolean masteryPotionBonus = false;
@@ -175,6 +176,10 @@ abstract public class Weapon extends KindOfWeapon {
 					attacker.buff(Smite.SmiteTracker.class) != null && defender.isAlive()){
 				defender.damage(Smite.bonusDmg((Hero) attacker, defender), Smite.INSTANCE);
 			}
+
+			if (defender.isAlive() && overclock != null) {
+				damage = overclock.proc(this, attacker, defender, damage);
+			}
 		}
 
 		//do not progress toward ID in the specific case of a missile weapon with no parent using
@@ -218,6 +223,7 @@ abstract public class Weapon extends KindOfWeapon {
 	private static final String USES_LEFT_TO_ID = "uses_left_to_id";
 	private static final String AVAILABLE_USES  = "available_uses";
 	private static final String ENCHANTMENT	    = "enchantment";
+	private static final String OVERCLOCK       = "overclock";
 	private static final String ENCHANT_HARDENED = "enchant_hardened";
 	private static final String CURSE_INFUSION_BONUS = "curse_infusion_bonus";
 	private static final String MASTERY_POTION_BONUS = "mastery_potion_bonus";
@@ -229,6 +235,7 @@ abstract public class Weapon extends KindOfWeapon {
 		bundle.put( USES_LEFT_TO_ID, usesLeftToID );
 		bundle.put( AVAILABLE_USES, availableUsesToID );
 		bundle.put( ENCHANTMENT, enchantment );
+		bundle.put( OVERCLOCK, overclock );
 		bundle.put( ENCHANT_HARDENED, enchantHardened );
 		bundle.put( CURSE_INFUSION_BONUS, curseInfusionBonus );
 		bundle.put( MASTERY_POTION_BONUS, masteryPotionBonus );
@@ -241,6 +248,7 @@ abstract public class Weapon extends KindOfWeapon {
 		usesLeftToID = bundle.getFloat( USES_LEFT_TO_ID );
 		availableUsesToID = bundle.getFloat( AVAILABLE_USES );
 		enchantment = (Enchantment)bundle.get( ENCHANTMENT );
+		overclock = (com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.OverclockEnchantment)bundle.get( OVERCLOCK );
 		enchantHardened = bundle.getBoolean( ENCHANT_HARDENED );
 		curseInfusionBonus = bundle.getBoolean( CURSE_INFUSION_BONUS );
 		masteryPotionBonus = bundle.getBoolean( MASTERY_POTION_BONUS );
@@ -315,6 +323,11 @@ abstract public class Weapon extends KindOfWeapon {
 			if (encumbrance > 0){
 				delay *= Math.pow( 1.2, encumbrance );
 			}
+		}
+
+		com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.OverclockEnchantment oc = getOverclock();
+		if (oc != null) {
+			delay *= oc.attackDelayMultiplier();
 		}
 
 		return delay;
@@ -409,13 +422,22 @@ abstract public class Weapon extends KindOfWeapon {
 	
 	@Override
 	public String name() {
+		String base;
 		if (isEquipped(Dungeon.hero) && !hasCurseEnchant() && Dungeon.hero.buff(HolyWeapon.HolyWepBuff.class) != null
 			&& (Dungeon.hero.subClass != HeroSubClass.PALADIN || enchantment == null)){
-				return Messages.get(HolyWeapon.class, "ench_name", super.name());
-			} else {
-				return enchantment != null && (cursedKnown || !enchantment.curse()) ? enchantment.name(super.name()) : super.name();
-
+			base = Messages.get(HolyWeapon.class, "ench_name", super.name());
+		} else {
+			base = enchantment != null && (cursedKnown || !enchantment.curse()) ? enchantment.name(super.name()) : super.name();
 		}
+		return overclock != null ? overclock.name(base) : base;
+	}
+
+	public com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.OverclockEnchantment getOverclock() {
+		if (overclock != null) return overclock;
+		if (enchantment instanceof com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.OverclockEnchantment) {
+			return (com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.OverclockEnchantment) enchantment;
+		}
+		return null;
 	}
 	
 	@Override
@@ -508,8 +530,12 @@ abstract public class Weapon extends KindOfWeapon {
 		if (isEquipped(Dungeon.hero) && !hasCurseEnchant() && Dungeon.hero.buff(HolyWeapon.HolyWepBuff.class) != null
 				&& (Dungeon.hero.subClass != HeroSubClass.PALADIN || enchantment == null)){
 			return HOLY;
+		} else if (enchantment != null && (cursedKnown || !enchantment.curse())) {
+			return enchantment.glowing();
+		} else if (overclock != null) {
+			return overclock.glowing();
 		} else {
-			return enchantment != null && (cursedKnown || !enchantment.curse()) ? enchantment.glowing() : null;
+			return null;
 		}
 	}
 

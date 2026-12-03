@@ -349,6 +349,11 @@ public class MeleeWeapon extends Weapon {
 			info += "\n\n" + Messages.get(Weapon.class, "hardened_no_enchant");
 		}
 
+		if (overclock != null) {
+			info += "\n\n" + Messages.capitalize(Messages.get(Weapon.class, "overclocked", overclock.name()));
+			info += " " + overclock.desc();
+		}
+
 		if (cursed && isEquipped( Dungeon.hero )) {
 			info += "\n\n" + Messages.get(Weapon.class, "cursed_worn");
 		} else if (cursedKnown && cursed) {
@@ -480,11 +485,12 @@ public class MeleeWeapon extends Weapon {
 		}
 
 		public int chargeCap(){
-			//caps at level 19 with 8 or 10 charges
+			int bonus = Dungeon.LimitedDrops.DUELIST_BLACKSMITH_REWARD.count == 1 ? 1 : 0;
+			//caps at level 19 with 8 or 10 charges (+1 with Dwarven Crest)
 			if (Dungeon.hero.subClass == HeroSubClass.CHAMPION){
-				return Math.min(10, 4 + (Dungeon.hero.lvl - 1) / 3);
+				return Math.min(10, 4 + (Dungeon.hero.lvl - 1) / 3) + bonus;
 			} else {
-				return Math.min(8, 2 + (Dungeon.hero.lvl - 1) / 3);
+				return Math.min(8, 2 + (Dungeon.hero.lvl - 1) / 3) + bonus;
 			}
 		}
 

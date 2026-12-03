@@ -79,6 +79,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Monk;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Snake;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Imp;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.TrainingDummy;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
@@ -740,6 +741,12 @@ public class Hero extends Char {
 		NaturesPower.naturesPowerTracker natStrength = buff(NaturesPower.naturesPowerTracker.class);
 		if (natStrength != null){
 			speed *= (2f + 0.25f*pointsInTalent(Talent.GROWING_POWER));
+		}
+
+		com.shatteredpixel.shatteredpixeldungeon.items.artifacts.CloakOfShadows.cloakStealth cloakStealth =
+				buff(com.shatteredpixel.shatteredpixeldungeon.items.artifacts.CloakOfShadows.cloakStealth.class);
+		if (cloakStealth != null && cloakStealth.hasGuildMark()) {
+			speed *= 1.25f;
 		}
 
 		speed = AscensionChallenge.modifyHeroSpeed(speed);
@@ -1683,10 +1690,32 @@ public class Hero extends Char {
 			else if (pointsInTalent(Talent.IRON_STOMACH) == 2)  damage = 0;
 		}
 
+		if (src != null && !(src instanceof Hunger)) {
+			float ocMulti = 1f;
+			if (belongings.weapon instanceof Weapon) {
+				com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.OverclockEnchantment oc = ((Weapon) belongings.weapon).getOverclock();
+				if (oc != null) {
+					ocMulti = oc.incomingDamageMultiplier();
+				}
+			}
+			if (ocMulti == 1f && buff(com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.OverclockShatter.ShatterFragileBuff.class) != null) {
+				ocMulti = 1.25f;
+			}
+			if (belongings.armor instanceof Armor && ((Armor) belongings.armor).overclock != null) {
+				ocMulti *= ((Armor) belongings.armor).overclock.incomingDamageMultiplier();
+			}
+			damage *= ocMulti;
+		}
+
 		dmg = Math.round(damage);
 
 		//we ceil this one to avoid letting the player easily take 0 dmg from tenacity early
 		dmg = (int)Math.ceil(dmg * RingOfTenacity.effectiveDamageMultiplier( this ));
+
+		if (dmg > 0 && belongings.armor instanceof Armor && ((Armor) belongings.armor).overclock != null) {
+			dmg = ((Armor) belongings.armor).overclock.onHeroDamage((Armor) belongings.armor, this, dmg, src);
+			if (dmg <= 0) return;
+		}
 
 		int preHP = HP + shielding();
 		if (src instanceof Hunger) preHP -= shielding();
@@ -1734,7 +1763,7 @@ public class Hero extends Char {
 				Notes.add(m.landmark());
 			}
 
-			if (fieldOfView[ m.pos ] && m.alignment == Alignment.ENEMY) {
+			if (fieldOfView[ m.pos ] && m.alignment == Alignment.ENEMY && !(m instanceof TrainingDummy)) {
 				visible.add(m);
 				if (!visibleEnemies.contains( m )) {
 					newMob = true;

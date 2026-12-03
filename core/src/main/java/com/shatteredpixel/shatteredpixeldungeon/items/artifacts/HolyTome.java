@@ -65,6 +65,12 @@ public class HolyTome extends Artifact {
 
 	public static final String AC_CAST = "CAST";
 
+	public boolean hasRequiem = false;
+
+	public void unlockRequiem() {
+		hasRequiem = true;
+	}
+
 	@Override
 	public ArrayList<String> actions( Hero hero ) {
 		ArrayList<String> actions = super.actions( hero );
@@ -243,6 +249,7 @@ public class HolyTome extends Artifact {
 	}
 
 	private static final String QUICK_CLS = "quick_cls";
+	private static final String HAS_REQUIEM = "has_requiem";
 
 	@Override
 	public void storeInBundle(Bundle bundle) {
@@ -250,11 +257,13 @@ public class HolyTome extends Artifact {
 		if (quickSpell != null) {
 			bundle.put(QUICK_CLS, quickSpell.getClass());
 		}
+		bundle.put(HAS_REQUIEM, hasRequiem);
 	}
 
 	@Override
 	public void restoreFromBundle(Bundle bundle) {
 		super.restoreFromBundle(bundle);
+		hasRequiem = bundle.getBoolean(HAS_REQUIEM);
 		if (bundle.contains(QUICK_CLS)){
 			Class quickCls = bundle.getClass(QUICK_CLS);
 			for (ClericSpell spell : ClericSpell.getAllSpells()){

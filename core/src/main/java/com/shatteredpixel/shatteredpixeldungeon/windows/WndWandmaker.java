@@ -22,10 +22,14 @@
 package com.shatteredpixel.shatteredpixeldungeon.windows;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Wandmaker;
+import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.CorpseDust;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.Embers;
+import com.shatteredpixel.shatteredpixeldungeon.items.stones.OverclockShard;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Rotberry;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -121,13 +125,43 @@ public class WndWandmaker extends Window {
 		} else {
 			Dungeon.level.drop( reward, wandmaker.pos ).sprite.drop();
 		}
-		
-		wandmaker.yell( Messages.get(this, "farewell", Messages.titleCase(Dungeon.hero.name())) );
+
+		boolean isMage = Dungeon.hero != null && Dungeon.hero.heroClass == HeroClass.MAGE;
+		if (isMage) {
+			MagesStaff staff = findMagesStaff();
+			if (staff != null) {
+				staff.gainCharge(20f, false);
+			}
+			OverclockShard shard = new OverclockShard();
+			if (shard.doPickUp(Dungeon.hero)) {
+				GLog.p(Messages.capitalize(Messages.get(Dungeon.hero, "you_now_have", shard.name())));
+			} else {
+				Dungeon.level.drop(shard, wandmaker.pos).sprite.drop();
+			}
+			if (Dungeon.hero.sprite != null) {
+				Dungeon.hero.sprite.emitter().burst(Speck.factory(Speck.STAR), 8);
+			}
+			wandmaker.yell( Messages.get(this, "mage_farewell", Messages.titleCase(Dungeon.hero.name())) );
+		} else {
+			wandmaker.yell( Messages.get(this, "farewell", Messages.titleCase(Dungeon.hero.name())) );
+		}
 		wandmaker.destroy();
 		
 		wandmaker.sprite.die();
 		
 		Wandmaker.Quest.complete();
+	}
+
+	private MagesStaff findMagesStaff() {
+		if (Dungeon.hero.belongings.weapon instanceof MagesStaff) {
+			return (MagesStaff) Dungeon.hero.belongings.weapon;
+		}
+		for (Item item : Dungeon.hero.belongings.backpack) {
+			if (item instanceof MagesStaff) {
+				return (MagesStaff) item;
+			}
+		}
+		return null;
 	}
 
 	private class RewardWindow extends WndInfoItem {

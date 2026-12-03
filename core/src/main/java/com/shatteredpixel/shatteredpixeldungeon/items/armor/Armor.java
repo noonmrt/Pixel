@@ -53,6 +53,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.armor.curses.Overgrowth;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.curses.Stench;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Affection;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.AntiMagic;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.OverclockGlyph;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Brimstone;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Camouflage;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Entanglement;
@@ -114,6 +115,7 @@ public class Armor extends EquipableItem {
 	public Augment augment = Augment.NONE;
 	
 	public Glyph glyph;
+	public OverclockGlyph overclock;
 	public boolean glyphHardened = false;
 	public boolean curseInfusionBonus = false;
 	public boolean masteryPotionBonus = false;
@@ -133,6 +135,7 @@ public class Armor extends EquipableItem {
 	private static final String USES_LEFT_TO_ID = "uses_left_to_id";
 	private static final String AVAILABLE_USES  = "available_uses";
 	private static final String GLYPH			= "glyph";
+	private static final String OVERCLOCK		= "overclock";
 	private static final String GLYPH_HARDENED	= "glyph_hardened";
 	private static final String CURSE_INFUSION_BONUS = "curse_infusion_bonus";
 	private static final String MASTERY_POTION_BONUS = "mastery_potion_bonus";
@@ -145,6 +148,7 @@ public class Armor extends EquipableItem {
 		bundle.put( USES_LEFT_TO_ID, usesLeftToID );
 		bundle.put( AVAILABLE_USES, availableUsesToID );
 		bundle.put( GLYPH, glyph );
+		bundle.put( OVERCLOCK, overclock );
 		bundle.put( GLYPH_HARDENED, glyphHardened );
 		bundle.put( CURSE_INFUSION_BONUS, curseInfusionBonus );
 		bundle.put( MASTERY_POTION_BONUS, masteryPotionBonus );
@@ -158,6 +162,7 @@ public class Armor extends EquipableItem {
 		usesLeftToID = bundle.getInt( USES_LEFT_TO_ID );
 		availableUsesToID = bundle.getInt( AVAILABLE_USES );
 		inscribe((Glyph) bundle.get(GLYPH));
+		overclock = (OverclockGlyph) bundle.get(OVERCLOCK);
 		glyphHardened = bundle.getBoolean(GLYPH_HARDENED);
 		curseInfusionBonus = bundle.getBoolean( CURSE_INFUSION_BONUS );
 		masteryPotionBonus = bundle.getBoolean( MASTERY_POTION_BONUS );
@@ -377,11 +382,13 @@ public class Armor extends EquipableItem {
 	}
 
 	public int DRMax(int lvl){
+		int sealBonus = (seal != null && seal.completed) ? 2 : 0;
 		if (Dungeon.isChallenged(Challenges.NO_ARMOR)){
-			return 1 + tier + lvl + augment.defenseFactor(lvl);
+			return 1 + tier + lvl + augment.defenseFactor(lvl) + sealBonus;
 		}
 
-		int max = tier * (2 + lvl) + augment.defenseFactor(lvl);
+		int ocBonus = overclock != null ? overclock.drMaxBonus(lvl) : 0;
+		int max = tier * (2 + lvl) + augment.defenseFactor(lvl) + sealBonus + ocBonus;
 		if (lvl > max){
 			return ((lvl - max)+1)/2;
 		} else {
@@ -394,15 +401,16 @@ public class Armor extends EquipableItem {
 	}
 
 	public int DRMin(int lvl){
+		int sealBonus = (seal != null && seal.completed) ? 2 : 0;
 		if (Dungeon.isChallenged(Challenges.NO_ARMOR)){
-			return 0;
+			return sealBonus;
 		}
 
 		int max = DRMax(lvl);
 		if (lvl >= max){
 			return (lvl - max);
 		} else {
-			return lvl;
+			return lvl + sealBonus;
 		}
 	}
 
@@ -427,7 +435,11 @@ public class Armor extends EquipableItem {
 			}
 		}
 		
-		return evasion + augment.evasionFactor(buffedLvl());
+		float result = evasion + augment.evasionFactor(buffedLvl());
+		if (overclock != null) {
+			result *= overclock.evasionMultiplier();
+		}
+		return result;
 	}
 	
 	public float speedFactor( Char owner, float speed ){
@@ -435,6 +447,10 @@ public class Armor extends EquipableItem {
 		if (owner instanceof Hero) {
 			int aEnc = STRReq() - ((Hero) owner).STR();
 			if (aEnc > 0) speed /= Math.pow(1.2, aEnc);
+		}
+
+		if (overclock != null) {
+			speed *= overclock.speedMultiplier();
 		}
 		
 		return speed;
@@ -536,6 +552,9 @@ public class Armor extends EquipableItem {
 					damage -= Math.round(blocking * Glyph.genericProcChanceMultiplier(defender));
 				}
 			}
+			if (overclock != null) {
+				damage = overclock.proc(this, attacker, defender, damage);
+			}
 			damage = Math.max(damage, 0);
 		}
 		
@@ -571,13 +590,17 @@ public class Armor extends EquipableItem {
 	
 	@Override
 	public String name() {
+		String baseName = super.name();
 		if (isEquipped(Dungeon.hero) && !hasCurseGlyph() && Dungeon.hero.buff(HolyWard.HolyArmBuff.class) != null
 			&& (Dungeon.hero.subClass != HeroSubClass.PALADIN || glyph == null)){
-				return Messages.get(HolyWard.class, "glyph_name", super.name());
-			} else {
-				return glyph != null && (cursedKnown || !glyph.curse()) ? glyph.name( super.name() ) : super.name();
-
+			baseName = Messages.get(HolyWard.class, "glyph_name", baseName);
+		} else if (glyph != null && (cursedKnown || !glyph.curse())) {
+			baseName = glyph.name( baseName );
 		}
+		if (overclock != null) {
+			baseName = overclock.name( baseName );
+		}
+		return baseName;
 	}
 	
 	@Override
@@ -619,6 +642,11 @@ public class Armor extends EquipableItem {
 			info += " " + glyph.desc();
 		} else if (glyphHardened){
 			info += "\n\n" + Messages.get(Armor.class, "hardened_no_glyph");
+		}
+
+		if (overclock != null) {
+			info += "\n\n" + Messages.capitalize(Messages.get(Armor.class, "overclocked", overclock.name()));
+			info += " " + overclock.desc();
 		}
 		
 		if (cursed && isEquipped( Dungeon.hero )) {
@@ -785,7 +813,8 @@ public class Armor extends EquipableItem {
 				&& (Dungeon.hero.subClass != HeroSubClass.PALADIN || glyph == null)){
 			return HOLY;
 		} else {
-			return glyph != null && (cursedKnown || !glyph.curse()) ? glyph.glowing() : null;
+			ItemSprite.Glowing g = glyph != null && (cursedKnown || !glyph.curse()) ? glyph.glowing() : null;
+			return g != null ? g : (overclock != null ? overclock.glowing() : null);
 		}
 	}
 	

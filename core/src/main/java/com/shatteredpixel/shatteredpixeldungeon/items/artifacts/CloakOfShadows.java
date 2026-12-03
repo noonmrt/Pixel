@@ -203,13 +203,34 @@ public class CloakOfShadows extends Artifact {
 		return super.upgrade();
 	}
 
+	public boolean guildMark = false;
+
+	public void applyGuildMark() {
+		if (!guildMark) {
+			guildMark = true;
+			charge = Math.min(charge + 2, chargeCap);
+			updateQuickslot();
+		}
+	}
+
+	@Override
+	public String desc() {
+		String d = super.desc();
+		if (guildMark) {
+			d += "\n\n" + Messages.get(this, "guild_desc");
+		}
+		return d;
+	}
+
 	private static final String STEALTHED = "stealthed";
 	private static final String BUFF = "buff";
+	private static final String GUILD_MARK = "guild_mark";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
 		super.storeInBundle(bundle);
 		if (activeBuff != null) bundle.put(BUFF, activeBuff);
+		bundle.put(GUILD_MARK, guildMark);
 	}
 
 	@Override
@@ -219,6 +240,7 @@ public class CloakOfShadows extends Artifact {
 			activeBuff = new cloakStealth();
 			activeBuff.restoreFromBundle(bundle.getBundle(BUFF));
 		}
+		guildMark = bundle.getBoolean(GUILD_MARK);
 	}
 
 	@Override
@@ -274,6 +296,10 @@ public class CloakOfShadows extends Artifact {
 		
 		int turnsToCost = 0;
 
+		public boolean hasGuildMark() {
+			return guildMark;
+		}
+
 		@Override
 		public int icon() {
 			return BuffIndicator.INVISIBLE;
@@ -309,14 +335,31 @@ public class CloakOfShadows extends Artifact {
 				if (target instanceof Hero && ((Hero) target).hasTalent(Talent.PROTECTIVE_SHADOWS)){
 					Buff.affect(target, Talent.ProtectiveShadowsTracker.class);
 				}
+				if (guildMark) {
+					revealAdjacentSecrets(target.pos);
+				}
 				return true;
 			} else {
 				return false;
 			}
 		}
 
+		private void revealAdjacentSecrets(int pos) {
+			if (com.shatteredpixel.shatteredpixeldungeon.Dungeon.level == null) return;
+			for (int n : com.watabou.utils.PathFinder.NEIGHBOURS9) {
+				int c = pos + n;
+				if (c >= 0 && c < com.shatteredpixel.shatteredpixeldungeon.Dungeon.level.length()
+						&& (com.shatteredpixel.shatteredpixeldungeon.levels.Terrain.flags[com.shatteredpixel.shatteredpixeldungeon.Dungeon.level.map[c]] & com.shatteredpixel.shatteredpixeldungeon.levels.Terrain.SECRET) != 0) {
+					com.shatteredpixel.shatteredpixeldungeon.Dungeon.level.discover(c);
+				}
+			}
+		}
+
 		@Override
 		public boolean act(){
+			if (guildMark && target != null) {
+				revealAdjacentSecrets(target.pos);
+			}
 			turnsToCost--;
 			
 			if (turnsToCost <= 0){

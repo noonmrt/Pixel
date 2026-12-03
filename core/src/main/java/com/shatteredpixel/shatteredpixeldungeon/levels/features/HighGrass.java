@@ -38,12 +38,16 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Camouflage;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.SandalsOfNature;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.Berry;
+import com.shatteredpixel.shatteredpixeldungeon.items.quest.LeylineDew;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.PetrifiedSeed;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.SpiritBow;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.MiningLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.VaultLevel;
+import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.utils.Random;
 
 public class HighGrass {
@@ -58,6 +62,21 @@ public class HighGrass {
 		
 		Char ch = Actor.findChar(pos);
 		
+		if (ch instanceof Hero && ((Hero) ch).heroClass == HeroClass.HUNTRESS && Dungeon.depth > 0) {
+			if (!Dungeon.LimitedDrops.LEYLINE_DEW.dropped()) {
+				Dungeon.LimitedDrops.HUNTRESS_GRASS_STEPS.count++;
+				if (Dungeon.LimitedDrops.HUNTRESS_GRASS_STEPS.count >= 12) {
+					Dungeon.LimitedDrops.LEYLINE_DEW.drop();
+					level.drop(new LeylineDew(), pos).sprite.drop();
+					GLog.p(Messages.get(LeylineDew.class, "found"));
+				}
+			}
+			SpiritBow bow = ((Hero) ch).belongings.getItem(SpiritBow.class);
+			if (bow != null && bow.hasForestBreath) {
+				Buff.affect(ch, SpiritBow.ForestBreath.class);
+			}
+		}
+
 		if (level.map[pos] == Terrain.FURROWED_GRASS){
 			if (ch instanceof Hero && ((Hero) ch).heroClass == HeroClass.HUNTRESS){
 				//Do nothing

@@ -136,7 +136,7 @@ public class InterlevelScene extends PixelScene {
 				break;
 			case DESCEND:
 				if (Dungeon.hero == null){
-					loadingDepth = 1;
+					loadingDepth = 0;
 					fadeTime = SLOW_FADE;
 				} else {
 					if (curTransition != null)  loadingDepth = curTransition.destDepth;
@@ -176,6 +176,13 @@ public class InterlevelScene extends PixelScene {
 		//for portrait users, each run the splashes change what details they focus on
 		Random.pushGenerator(seed+lastRegion);
 			switch (lastRegion){
+				case 0:
+					loadingAsset = Assets.Splashes.SURFACE;
+					switch (Random.Int(2)){
+						case 0: loadingCenter = 240; break; //focus on campfire and cabins
+						case 1: loadingCenter = 560; break; //focus on dungeon entrance arch
+					}
+					break;
 				case 1:
 					loadingAsset = Assets.Splashes.SEWERS;
 					switch (Random.Int(2)){

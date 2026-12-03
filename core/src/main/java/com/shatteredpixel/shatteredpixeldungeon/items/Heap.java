@@ -90,6 +90,12 @@ public class Heap implements Bundlable {
 		case SKELETON:
 			CellEmitter.center( pos ).start(Speck.factory(Speck.RATTLE), 0.1f, 3);
 			break;
+		case CHEST:
+			if (Dungeon.depth > 0 && com.watabou.utils.Random.Float() < 0.035f) {
+				items.add(new com.shatteredpixel.shatteredpixeldungeon.items.stones.OverclockShard());
+				CellEmitter.center( pos ).burst(Speck.factory(Speck.STAR), 6);
+			}
+			break;
 		default:
 		}
 		

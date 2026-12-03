@@ -89,6 +89,7 @@ public abstract class Wand extends Item {
 	
 	public boolean curseInfusionBonus = false;
 	public int resinBonus = 0;
+	public com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.OverclockEnchantment overclock = null;
 
 	private static final int USES_TO_ID = 10;
 	private float usesLeftToID = USES_TO_ID;
@@ -304,6 +305,11 @@ public abstract class Wand extends Item {
 			desc += "\n\n" + Messages.get(Wand.class, "cursed");
 		} else if (!isIdentified() && cursedKnown){
 			desc += "\n\n" + Messages.get(Wand.class, "not_cursed");
+		}
+
+		if (overclock != null) {
+			desc += "\n\n" + Messages.capitalize(Messages.get(com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon.class, "overclocked", overclock.name()));
+			desc += " " + overclock.desc();
 		}
 
 		if (Dungeon.hero != null && Dungeon.hero.subClass == HeroSubClass.BATTLEMAGE){
@@ -540,7 +546,8 @@ public abstract class Wand extends Item {
 		Invisibility.dispel();
 		updateQuickslot();
 
-		curUser.spendAndNext( TIME_TO_ZAP );
+		com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.OverclockEnchantment oc = activeOverclock();
+		curUser.spendAndNext( TIME_TO_ZAP * (oc != null ? oc.attackDelayMultiplier() : 1f) );
 	}
 	
 	@Override
@@ -566,8 +573,23 @@ public abstract class Wand extends Item {
 		return this;
 	}
 
+	public com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.OverclockEnchantment activeOverclock() {
+		if (overclock != null) return overclock;
+		if (curUser != null && curUser.belongings.weapon instanceof com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff
+				&& charger != null && charger.target == curUser && !curUser.belongings.contains(this)) {
+			return ((com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff) curUser.belongings.weapon).getOverclock();
+		}
+		return null;
+	}
+
+	@Override
+	public String name() {
+		return overclock != null ? overclock.name(super.name()) : super.name();
+	}
+
 	@Override
 	public ItemSprite.Glowing glowing() {
+		if (overclock != null) return overclock.glowing();
 		if (resinBonus == 0) return null;
 
 		return new ItemSprite.Glowing(0xFFFFFF, 1f/(float)resinBonus);
@@ -599,6 +621,7 @@ public abstract class Wand extends Item {
 	private static final String PARTIALCHARGE       = "partialCharge";
 	private static final String CURSE_INFUSION_BONUS= "curse_infusion_bonus";
 	private static final String RESIN_BONUS         = "resin_bonus";
+	private static final String OVERCLOCK           = "overclock";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
@@ -610,6 +633,7 @@ public abstract class Wand extends Item {
 		bundle.put( PARTIALCHARGE , partialCharge );
 		bundle.put( CURSE_INFUSION_BONUS, curseInfusionBonus );
 		bundle.put( RESIN_BONUS, resinBonus );
+		bundle.put( OVERCLOCK, overclock );
 	}
 	
 	@Override
@@ -619,6 +643,7 @@ public abstract class Wand extends Item {
 		availableUsesToID = bundle.getInt( AVAILABLE_USES );
 		curseInfusionBonus = bundle.getBoolean(CURSE_INFUSION_BONUS);
 		resinBonus = bundle.getInt(RESIN_BONUS);
+		overclock = (com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.OverclockEnchantment) bundle.get(OVERCLOCK);
 
 		updateLevel();
 
@@ -767,6 +792,10 @@ public abstract class Wand extends Item {
 						curWand.fx(shot, new Callback() {
 							public void call() {
 								curWand.onZap(shot);
+								com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.OverclockEnchantment oc = curWand.activeOverclock();
+								if (oc != null) {
+									oc.procWand(curWand, curUser, Actor.findChar(shot.collisionPos));
+								}
 								if (Random.Float() < WondrousResin.extraCurseEffectChance()){
 									WondrousResin.forcePositive = true;
 									CursedWand.cursedZap(curWand,

@@ -46,9 +46,12 @@ import com.shatteredpixel.shatteredpixeldungeon.scenes.CellSelector;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.MissileSprite;
+import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton;
+import com.watabou.noosa.Image;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
+import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
 import com.watabou.utils.Random;
 import com.watabou.utils.Reflection;
@@ -71,6 +74,25 @@ public class SpiritBow extends Weapon {
 	
 	public boolean sniperSpecial = false;
 	public float sniperSpecialBonusDamage = 0f;
+	public boolean hasForestBreath = false;
+
+	public void applyForestBreath() {
+		hasForestBreath = true;
+	}
+
+	private static final String FOREST_BREATH = "forest_breath";
+
+	@Override
+	public void storeInBundle(Bundle bundle) {
+		super.storeInBundle(bundle);
+		bundle.put(FOREST_BREATH, hasForestBreath);
+	}
+
+	@Override
+	public void restoreFromBundle(Bundle bundle) {
+		super.restoreFromBundle(bundle);
+		hasForestBreath = bundle.getBoolean(FOREST_BREATH);
+	}
 	
 	@Override
 	public ArrayList<String> actions(Hero hero) {
@@ -176,6 +198,10 @@ public class SpiritBow extends Weapon {
 		}
 		
 		info += "\n\n" + Messages.get(MissileWeapon.class, "distance");
+
+		if (hasForestBreath) {
+			info += "\n\n" + Messages.get(this, "forest_breath_desc");
+		}
 		
 		return info;
 	}
@@ -300,6 +326,8 @@ public class SpiritBow extends Weapon {
 			setID = 0;
 		}
 
+		private boolean forestBreath = false;
+
 		@Override
 		public ArrayList<String> actions(Hero hero) {
 			return new ArrayList<>();
@@ -350,7 +378,7 @@ public class SpiritBow extends Weapon {
 		
 		@Override
 		public float accuracyFactor(Char owner, Char target) {
-			if (sniperSpecial && SpiritBow.this.augment == Augment.DAMAGE){
+			if (forestBreath || (sniperSpecial && SpiritBow.this.augment == Augment.DAMAGE)){
 				return Float.POSITIVE_INFINITY;
 			} else {
 				return super.accuracyFactor(owner, target);
@@ -391,6 +419,13 @@ public class SpiritBow extends Weapon {
 
 		@Override
 		public void cast(final Hero user, final int dst) {
+			if (flurryCount == -1) {
+				ForestBreath fb = user.buff(ForestBreath.class);
+				if (fb != null) {
+					forestBreath = true;
+					fb.detach();
+				}
+			}
 			final int cell = throwPos( user, dst );
 			SpiritBow.this.targetPos = cell;
 			if (sniperSpecial && SpiritBow.this.augment == Augment.SPEED){
@@ -502,4 +537,31 @@ public class SpiritBow extends Weapon {
 			return Messages.get(SpiritBow.class, "prompt");
 		}
 	};
+
+	public static class ForestBreath extends Buff {
+
+		{
+			type = buffType.POSITIVE;
+		}
+
+		@Override
+		public int icon() {
+			return BuffIndicator.NATURE_POWER;
+		}
+
+		@Override
+		public void tintIcon(Image icon) {
+			icon.hardlight(0.35f, 1.0f, 0.65f);
+		}
+
+		@Override
+		public String name() {
+			return Messages.get(this, "name");
+		}
+
+		@Override
+		public String desc() {
+			return Messages.get(this, "desc");
+		}
+	}
 }

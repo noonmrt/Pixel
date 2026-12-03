@@ -24,12 +24,15 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Gold;
 import com.shatteredpixel.shatteredpixeldungeon.items.Honeypot;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.CloakOfShadows;
+import com.shatteredpixel.shatteredpixeldungeon.items.quest.GuildRelic;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ThiefSprite;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
@@ -103,7 +106,26 @@ public class Thief extends Mob {
 			if (item instanceof Honeypot.ShatteredPot) ((Honeypot.ShatteredPot)item).dropPot( this, pos );
 			item = null;
 		}
+		if (Dungeon.hero != null && Dungeon.hero.heroClass == HeroClass.ROGUE
+				&& Dungeon.depth >= 6 && Dungeon.depth <= 9
+				&& shouldDropGuildRelic()) {
+			rogueThiefKills++;
+			float chance = (this instanceof Bandit || rogueThiefKills >= 3) ? 1.0f : (rogueThiefKills == 2 ? 0.65f : 0.35f);
+			if (Random.Float() < chance) {
+				Dungeon.level.drop(new GuildRelic(), pos).sprite.drop();
+			}
+		}
 		super.rollToDropLoot();
+	}
+
+	public static int rogueThiefKills = 0;
+
+	private boolean shouldDropGuildRelic() {
+		if (Dungeon.hero.belongings.getItem(GuildRelic.class) != null) {
+			return false;
+		}
+		CloakOfShadows cloak = Dungeon.hero.belongings.getItem(CloakOfShadows.class);
+		return cloak != null && !cloak.guildMark;
 	}
 
 	@Override

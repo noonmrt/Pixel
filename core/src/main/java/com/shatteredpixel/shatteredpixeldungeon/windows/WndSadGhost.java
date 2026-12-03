@@ -22,7 +22,10 @@
 package com.shatteredpixel.shatteredpixeldungeon.windows;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Ghost;
+import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
+import com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
@@ -122,11 +125,43 @@ public class WndSadGhost extends Window {
 		} else {
 			Dungeon.level.drop( reward, ghost.pos ).sprite.drop();
 		}
-		
-		ghost.yell( Messages.get(this, "farewell") );
+
+		boolean upgradedSeal = false;
+		if (Dungeon.hero != null && Dungeon.hero.heroClass == HeroClass.WARRIOR) {
+			BrokenSeal targetSeal = findWarriorSeal();
+			if (targetSeal != null && !targetSeal.completed) {
+				targetSeal.completed = true;
+				upgradedSeal = true;
+				if (Dungeon.hero.sprite != null) {
+					Dungeon.hero.sprite.emitter().burst(Speck.factory(Speck.LIGHT), 8);
+				}
+				GLog.p(Messages.get(BrokenSeal.class, "complete_notice"));
+			}
+		}
+
+		if (upgradedSeal) {
+			ghost.yell( Messages.get(this, "warrior_seal") );
+		} else {
+			ghost.yell( Messages.get(this, "farewell") );
+		}
 		ghost.die( null );
 		
 		Ghost.Quest.complete();
+	}
+
+	private BrokenSeal findWarriorSeal() {
+		if (Dungeon.hero.belongings.armor != null && Dungeon.hero.belongings.armor.checkSeal() != null) {
+			return Dungeon.hero.belongings.armor.checkSeal();
+		}
+		for (Item item : Dungeon.hero.belongings.backpack) {
+			if (item instanceof BrokenSeal) {
+				return (BrokenSeal) item;
+			}
+			if (item instanceof Armor && ((Armor) item).checkSeal() != null) {
+				return ((Armor) item).checkSeal();
+			}
+		}
+		return null;
 	}
 
 	private class RewardWindow extends WndInfoItem {

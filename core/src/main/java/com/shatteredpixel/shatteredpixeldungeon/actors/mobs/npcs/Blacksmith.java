@@ -26,6 +26,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
@@ -33,6 +34,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.quest.DarkGold;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.Pickaxe;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.ParchmentScrap;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.RoyalGuardRapier;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.Room;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.quest.BlacksmithRoom;
@@ -41,6 +43,7 @@ import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.BlacksmithSprite;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndBlacksmith;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndQuest;
 import com.watabou.noosa.Game;
 import com.watabou.utils.Bundle;
@@ -150,11 +153,38 @@ public class Blacksmith extends NPC {
 			Game.runOnRenderThread(new Callback() {
 				@Override
 				public void call() {
-					//in case game was closed during smith reward selection
-					if (Quest.smithRewards != null && Quest.smiths > 0){
-						GameScene.show( new WndBlacksmith.WndSmith( Blacksmith.this, Dungeon.hero ) );
+					if (Dungeon.hero.heroClass == HeroClass.DUELIST
+							&& !Dungeon.LimitedDrops.DUELIST_BLACKSMITH_REWARD.dropped()) {
+						GameScene.show(new WndOptions(
+								sprite(),
+								Messages.titleCase(name()),
+								Messages.get(Blacksmith.this, "duelist_lore"),
+								Messages.get(Blacksmith.this, "duelist_opt_a"),
+								Messages.get(Blacksmith.this, "duelist_opt_b")
+						) {
+							@Override
+							protected void onSelect(int index) {
+								if (index == 0) {
+									Dungeon.LimitedDrops.DUELIST_BLACKSMITH_REWARD.count = 1;
+									GLog.p(Messages.get(Blacksmith.this, "duelist_got_a"));
+									openRewardsWindow();
+								} else if (index == 1) {
+									Dungeon.LimitedDrops.DUELIST_BLACKSMITH_REWARD.count = 2;
+									RoyalGuardRapier rapier = new RoyalGuardRapier();
+									rapier.level(1);
+									rapier.identify();
+									if (rapier.doPickUp(Dungeon.hero)) {
+										GLog.p(Messages.get(Blacksmith.this, "duelist_got_b", rapier.name()));
+									} else {
+										Dungeon.level.drop(rapier, Dungeon.hero.pos).sprite.drop();
+										GLog.p(Messages.get(Blacksmith.this, "duelist_got_b", rapier.name()));
+									}
+									openRewardsWindow();
+								}
+							}
+						});
 					} else {
-						GameScene.show(new WndBlacksmith(Blacksmith.this, Dungeon.hero));
+						openRewardsWindow();
 					}
 				}
 			});
@@ -168,6 +198,15 @@ public class Blacksmith extends NPC {
 		return true;
 	}
 	
+	private void openRewardsWindow() {
+		//in case game was closed during smith reward selection
+		if (Quest.smithRewards != null && Quest.smiths > 0){
+			GameScene.show( new WndBlacksmith.WndSmith( Blacksmith.this, Dungeon.hero ) );
+		} else {
+			GameScene.show(new WndBlacksmith(Blacksmith.this, Dungeon.hero));
+		}
+	}
+
 	private void tell( String text ) {
 		Game.runOnRenderThread(new Callback() {
 			@Override

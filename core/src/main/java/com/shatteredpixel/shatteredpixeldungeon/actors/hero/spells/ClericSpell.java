@@ -118,6 +118,12 @@ public abstract class ClericSpell {
 				spells.add(ShieldOfLight.INSTANCE);
 			}
 
+			com.shatteredpixel.shatteredpixeldungeon.items.artifacts.HolyTome tome =
+					cleric.belongings.getItem(com.shatteredpixel.shatteredpixeldungeon.items.artifacts.HolyTome.class);
+			if (tome != null && tome.hasRequiem) {
+				spells.add(Requiem.INSTANCE);
+			}
+
 		} else if (tier == 2) {
 
 			if (cleric.hasTalent(Talent.RECALL_INSCRIPTION)){
@@ -235,6 +241,7 @@ public abstract class ClericSpell {
 		spells.add(BeamingRay.INSTANCE);
 		spells.add(LifeLinkSpell.INSTANCE);
 		spells.add(Stasis.INSTANCE);
+		spells.add(Requiem.INSTANCE);
 		return spells;
 	}
 }
