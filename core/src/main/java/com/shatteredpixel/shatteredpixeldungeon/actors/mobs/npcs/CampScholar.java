@@ -29,6 +29,7 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CampScholarSprite;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndPerkSelect;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndQuest;
 import com.watabou.noosa.Game;
 import com.watabou.utils.Callback;
@@ -75,6 +76,26 @@ public class CampScholar extends NPC {
 			public void call() {
 				if (Statistics.amuletObtained) {
 					GameScene.show(new WndQuest(CampScholar.this, Messages.get(CampScholar.this, "chat_win")));
+				} else if (Dungeon.LimitedDrops.HERO_PERK_CHOSEN.count == 0) {
+					GameScene.show(new WndOptions(
+							sprite(),
+							Messages.titleCase(name()),
+							Messages.get(CampScholar.this, "prompt"),
+							Messages.get(CampScholar.this, "opt_perk"),
+							Messages.get(CampScholar.this, "opt_amulet"),
+							Messages.get(CampScholar.this, "opt_overclock")
+					) {
+						@Override
+						protected void onSelect(int index) {
+							if (index == 0) {
+								GameScene.show(new WndPerkSelect());
+							} else if (index == 1) {
+								GameScene.show(new WndQuest(CampScholar.this, Messages.get(CampScholar.this, "chat")));
+							} else if (index == 2) {
+								GameScene.show(new WndQuest(CampScholar.this, Messages.get(CampScholar.this, "chat_overclock")));
+							}
+						}
+					});
 				} else {
 					GameScene.show(new WndOptions(
 							sprite(),

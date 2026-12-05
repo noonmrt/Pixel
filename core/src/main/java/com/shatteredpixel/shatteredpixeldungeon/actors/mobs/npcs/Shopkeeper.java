@@ -30,12 +30,15 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.BlobImmunity;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ElmoParticle;
+import com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.CloakOfShadows;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -314,6 +317,12 @@ public class Shopkeeper extends NPC {
 		}
 		switch (Dungeon.depth){
 			case 6: default:
+				if (Dungeon.hero.heroClass == HeroClass.WARRIOR && hasCompletedSeal()) {
+					return Messages.get(this, "talk_prison_intro") + "\n\n" + Messages.get(this, "talk_prison_warrior_complete");
+				}
+				if (Dungeon.hero.heroClass == HeroClass.ROGUE && hasGuildCloak()) {
+					return Messages.get(this, "talk_prison_intro") + "\n\n" + Messages.get(this, "talk_prison_rogue_guild");
+				}
 				return Messages.get(this, "talk_prison_intro") + "\n\n" + Messages.get(this, "talk_prison_" + Dungeon.hero.heroClass.name());
 			case 11:
 				return Messages.get(this, "talk_caves");
@@ -322,6 +331,29 @@ public class Shopkeeper extends NPC {
 			case 20:
 				return Messages.get(this, "talk_halls");
 		}
+	}
+
+	private boolean hasCompletedSeal() {
+		if (Dungeon.hero == null) return false;
+		if (Dungeon.hero.belongings.armor != null && Dungeon.hero.belongings.armor.checkSeal() != null) {
+			if (Dungeon.hero.belongings.armor.checkSeal().completed) return true;
+		}
+		BrokenSeal seal = Dungeon.hero.belongings.getItem(BrokenSeal.class);
+		return seal != null && seal.completed;
+	}
+
+	private boolean hasGuildCloak() {
+		if (Dungeon.hero == null) return false;
+		if (Dungeon.hero.belongings.artifact instanceof CloakOfShadows
+				&& ((CloakOfShadows) Dungeon.hero.belongings.artifact).guildMark) {
+			return true;
+		}
+		if (Dungeon.hero.belongings.misc instanceof CloakOfShadows
+				&& ((CloakOfShadows) Dungeon.hero.belongings.misc).guildMark) {
+			return true;
+		}
+		CloakOfShadows cloak = Dungeon.hero.belongings.getItem(CloakOfShadows.class);
+		return cloak != null && cloak.guildMark;
 	}
 
 	public static String BUYBACK_ITEMS = "buyback_items";

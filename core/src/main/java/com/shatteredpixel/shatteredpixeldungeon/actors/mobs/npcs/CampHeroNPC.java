@@ -26,6 +26,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
+import com.shatteredpixel.shatteredpixeldungeon.items.quest.CompanionCache;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CampHeroSprite;
@@ -117,12 +118,21 @@ public class CampHeroNPC extends NPC {
 			@Override
 			public void call() {
 				if (Statistics.amuletObtained) {
-					GameScene.show(new WndQuest(CampHeroNPC.this, Messages.get(CampHeroNPC.this, key + "_win")));
+					String winMsg = Messages.get(CampHeroNPC.this, key + "_win");
+					if (CompanionCache.hasFound(heroClass)) {
+						winMsg += "\n\n" + Messages.get(CampHeroNPC.this, key + "_cache_win");
+					}
+					GameScene.show(new WndQuest(CampHeroNPC.this, winMsg));
 				} else {
+					String introText = Messages.get(CampHeroNPC.this, key + "_intro");
+					if (Dungeon.hero != null && Dungeon.hero.heroClass != null && Dungeon.hero.heroClass != heroClass) {
+						String playerKey = Dungeon.hero.heroClass.name().toLowerCase(Locale.ENGLISH);
+						introText = Messages.get(CampHeroNPC.this, key + "_intro_" + playerKey);
+					}
 					GameScene.show(new WndOptions(
 							sprite(),
 							Messages.titleCase(name()),
-							Messages.get(CampHeroNPC.this, key + "_intro"),
+							introText,
 							Messages.get(CampHeroNPC.this, "opt_story"),
 							Messages.get(CampHeroNPC.this, "opt_rumor")
 					) {

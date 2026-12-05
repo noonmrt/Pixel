@@ -116,6 +116,11 @@ public class Food extends Item {
 		if (Dungeon.isChallenged(Challenges.NO_FOOD)){
 			foodVal /= 3f;
 		}
+		com.shatteredpixel.shatteredpixeldungeon.actors.buffs.HeroPerk hp =
+				com.shatteredpixel.shatteredpixeldungeon.actors.buffs.HeroPerk.get();
+		if (hp != null) {
+			hp.onFoodEaten();
+		}
 
 		Artifact.ArtifactBuff buff = hero.buff( HornOfPlenty.hornRecharge.class );
 		if (buff != null && buff.isCursed()){

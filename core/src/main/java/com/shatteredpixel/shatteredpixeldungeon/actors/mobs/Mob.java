@@ -1022,6 +1022,20 @@ public abstract class Mob extends Char {
 	@Override
 	public void die( Object cause ) {
 
+		if (cause != Chasm.class) {
+			for (com.shatteredpixel.shatteredpixeldungeon.actors.buffs.RareAffix affix :
+					buffs(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.RareAffix.class)) {
+				affix.onDeathDrop(pos);
+			}
+		}
+		if (alignment == Alignment.ENEMY) {
+			com.shatteredpixel.shatteredpixeldungeon.actors.buffs.HeroPerk hp =
+					com.shatteredpixel.shatteredpixeldungeon.actors.buffs.HeroPerk.get();
+			if (hp != null) {
+				hp.onEnemyKilled(this);
+			}
+		}
+
 		if (cause == Chasm.class){
 			//50% chance to round up, 50% to round down
 			if (EXP % 2 == 1) EXP += Random.Int(2);
@@ -1192,6 +1206,9 @@ public abstract class Mob extends Char {
 		String desc = description();
 
 		for (Buff b : buffs(ChampionEnemy.class)){
+			desc += "\n\n_" + Messages.titleCase(b.name()) + "_\n" + b.desc();
+		}
+		for (Buff b : buffs(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.RareAffix.class)){
 			desc += "\n\n_" + Messages.titleCase(b.name()) + "_\n" + b.desc();
 		}
 

@@ -500,7 +500,27 @@ public class Hero extends Char {
 	
 	@Override
 	public boolean attack(Char enemy, float dmgMulti, float dmgBonus, float accMulti) {
+		com.shatteredpixel.shatteredpixeldungeon.actors.buffs.HeroPerk hp =
+				buff(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.HeroPerk.class);
+		if (hp != null && enemy != null) {
+			if (hp.perk == com.shatteredpixel.shatteredpixeldungeon.actors.buffs.HeroPerk.Perk.AMBUSH_RECOVERY
+					&& enemy instanceof Mob && ((Mob) enemy).surprisedBy(this)) {
+				dmgMulti *= 1.25f;
+			} else if (hp.perk == com.shatteredpixel.shatteredpixeldungeon.actors.buffs.HeroPerk.Perk.EXECUTIONER
+					&& enemy.HT > 0 && enemy.HP <= enemy.HT * 0.4f) {
+				dmgMulti *= 1.25f;
+			}
+		}
 		boolean result = super.attack(enemy, dmgMulti, dmgBonus, accMulti);
+		if (enemy instanceof com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob
+				&& enemy.isAlive()
+				&& Dungeon.level != null) {
+			com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob smoke =
+					Dungeon.level.blobs.get(com.shatteredpixel.shatteredpixeldungeon.actors.blobs.SmokeScreen.class);
+			if (smoke != null && smoke.volume > 0 && pos >= 0 && pos < smoke.cur.length && smoke.cur[pos] > 0) {
+				((com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob) enemy).beckon(pos);
+			}
+		}
 		if (!(belongings.attackingWeapon() instanceof MissileWeapon)){
 			if (buff(Talent.PreciseAssaultTracker.class) != null){
 				buff(Talent.PreciseAssaultTracker.class).detach();
@@ -655,6 +675,11 @@ public class Hero extends Char {
 			}
 			if (armDr > 0) dr += armDr;
 		}
+		if (com.shatteredpixel.shatteredpixeldungeon.actors.buffs.HeroPerk.has(
+				com.shatteredpixel.shatteredpixeldungeon.actors.buffs.HeroPerk.Perk.LAST_STAND)
+				&& HT > 0 && HP < HT * 0.45f) {
+			dr += 1 + Dungeon.depth / 4;
+		}
 		if (belongings.weapon() != null && !RingOfForce.fightingUnarmed(this))  {
 			int wepDr = Random.NormalIntRange( 0 , belongings.weapon().defenseFactor( this ) );
 			if (STR() < ((Weapon)belongings.weapon()).STRReq()){
@@ -687,6 +712,21 @@ public class Hero extends Char {
 			dmg = RingOfForce.damageRoll(this);
 			if (RingOfForce.unarmedGetsWeaponAugment(this)){
 				dmg = ((Weapon)belongings.attackingWeapon()).augment.damageFactor(dmg);
+			}
+		}
+
+		if (buff(com.shatteredpixel.shatteredpixeldungeon.items.Whetstone.Sharpened.class) != null) {
+			dmg = Math.round(dmg * 1.20f);
+		}
+		com.shatteredpixel.shatteredpixeldungeon.actors.buffs.HeroPerk hp =
+				buff(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.HeroPerk.class);
+		if (hp != null) {
+			if (hp.perk == com.shatteredpixel.shatteredpixeldungeon.actors.buffs.HeroPerk.Perk.IRON_SHOCK
+					&& belongings.armor() != null) {
+				dmg += Math.max(1, Math.round(belongings.armor().DRMax() * 0.25f));
+			} else if (hp.perk == com.shatteredpixel.shatteredpixeldungeon.actors.buffs.HeroPerk.Perk.HEARTY_VIGOR
+					&& hp.vigorTurns > 0) {
+				dmg = Math.round(dmg * 1.15f);
 			}
 		}
 
@@ -1541,6 +1581,11 @@ public class Hero extends Char {
 	@Override
 	public int attackProc( final Char enemy, int damage ) {
 		damage = super.attackProc( enemy, damage );
+		com.shatteredpixel.shatteredpixeldungeon.actors.buffs.HeroPerk hp =
+				buff(com.shatteredpixel.shatteredpixeldungeon.actors.buffs.HeroPerk.class);
+		if (hp != null) {
+			damage = hp.onAttackProc(enemy, damage);
+		}
 
 		KindOfWeapon wep;
 		if (RingOfForce.fightingUnarmed(this) && !RingOfForce.unarmedGetsWeaponEnchantment(this)){
@@ -1644,6 +1689,13 @@ public class Hero extends Char {
 
 	@Override
 	public void damage( int dmg, Object src ) {
+		if (com.shatteredpixel.shatteredpixeldungeon.actors.buffs.HeroPerk.has(
+				com.shatteredpixel.shatteredpixeldungeon.actors.buffs.HeroPerk.Perk.PLAGUE_SPREAD)
+				&& (src instanceof com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Poison
+				|| src instanceof com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bleeding
+				|| src instanceof com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning)) {
+			dmg = Math.max(1, Math.round(dmg * 0.75f));
+		}
 		if (buff(TimekeepersHourglass.timeStasis.class) != null
 				|| buff(TimeStasis.class) != null) {
 			return;

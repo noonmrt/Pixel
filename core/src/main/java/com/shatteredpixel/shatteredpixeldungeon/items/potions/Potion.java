@@ -292,6 +292,11 @@ public class Potion extends Item {
 		hero.spend( TIME_TO_DRINK );
 		hero.busy();
 		apply( hero );
+		com.shatteredpixel.shatteredpixeldungeon.actors.buffs.HeroPerk hp =
+				com.shatteredpixel.shatteredpixeldungeon.actors.buffs.HeroPerk.get();
+		if (hp != null) {
+			hp.onPotionDrunk();
+		}
 		
 		Sample.INSTANCE.play( Assets.Sounds.DRINK );
 		

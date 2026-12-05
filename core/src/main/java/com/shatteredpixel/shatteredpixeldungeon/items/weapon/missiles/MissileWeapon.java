@@ -461,6 +461,10 @@ abstract public class MissileWeapon extends Weapon {
 		if (holster) {
 			usages *= MagicalHolster.HOLSTER_DURABILITY_FACTOR;
 		}
+		if (com.shatteredpixel.shatteredpixeldungeon.actors.buffs.HeroPerk.has(
+				com.shatteredpixel.shatteredpixeldungeon.actors.buffs.HeroPerk.Perk.AMBUSH_RECOVERY)) {
+			usages *= 2f;
+		}
 
 		//+50% durability on speed aug, -33% durability on damage aug
 		usages /= augment.delayFactor(1f);

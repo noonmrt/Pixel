@@ -256,6 +256,7 @@ public abstract class RegularLevel extends Level {
 		while (spawning.size() < mobsToSpawn){
 			Mob mob = createMob();
 			rollForChampion(mob);
+			com.shatteredpixel.shatteredpixeldungeon.actors.buffs.RareAffix.rollForAffix(mob);
 			spawning.add(mob);
 		}
 
@@ -473,6 +474,14 @@ public abstract class RegularLevel extends Level {
 
 		//use separate generator(s) for this to prevent held items, meta progress, and talents from affecting levelgen
 		//we can use a random long for these as they will be the same longs every time
+
+		Random.pushGenerator( Random.Long() );
+			com.shatteredpixel.shatteredpixeldungeon.items.quest.CompanionCache.maybeSpawn(this, randomDropCell());
+		Random.popGenerator();
+
+		Random.pushGenerator( Random.Long() );
+			com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.LostAdventurerNPC.maybeSpawn(this, randomDropCell(), randomDropCell());
+		Random.popGenerator();
 
 		Random.pushGenerator( Random.Long() );
 			if (Dungeon.isChallenged(Challenges.DARKNESS)){

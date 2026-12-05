@@ -1348,17 +1348,23 @@ public abstract class Level implements Bundlable {
 				}
 			}
 
-			//allies and specific enemies can see through shrouding fog
-			if ((c.alignment != Char.Alignment.ALLY && !(c instanceof GnollGeomancer))
-					&& Dungeon.level.blobs.containsKey(SmokeScreen.class)
-					&& Dungeon.level.blobs.get(SmokeScreen.class).volume > 0) {
+			// SmokeScreen blocks LOS across it for enemies, and for the hero when outside smoke.
+			// When the hero stands inside smoke, they can see out, while enemies >1 tile away cannot see them.
+			Blob smokeBlob = Dungeon.level.blobs.get(SmokeScreen.class);
+			boolean hasSmoke = smokeBlob != null && smokeBlob.volume > 0;
+			boolean heroInSmoke = hasSmoke && Dungeon.hero != null
+					&& Dungeon.hero.pos >= 0 && Dungeon.hero.pos < smokeBlob.cur.length
+					&& smokeBlob.cur[Dungeon.hero.pos] > 0;
+			boolean blockSmokeForChar = hasSmoke && !(c instanceof GnollGeomancer)
+					&& (c != Dungeon.hero ? c.alignment != Char.Alignment.ALLY : !heroInSmoke);
+
+			if (blockSmokeForChar) {
 				if (blocking == null) {
 					System.arraycopy(Dungeon.level.losBlocking, 0, modifiableBlocking, 0, modifiableBlocking.length);
 					blocking = modifiableBlocking;
 				}
-				Blob s = Dungeon.level.blobs.get(SmokeScreen.class);
 				for (int i = 0; i < blocking.length; i++){
-					if (!blocking[i] && s.cur[i] > 0){
+					if (!blocking[i] && smokeBlob.cur[i] > 0){
 						blocking[i] = true;
 					}
 				}
@@ -1375,6 +1381,12 @@ public abstract class Level implements Bundlable {
 			}
 			
 			ShadowCaster.castShadow( cx, cy, width(), fieldOfView, blocking, Math.round(viewDist) );
+
+			if (heroInSmoke && c != Dungeon.hero && c.alignment != Char.Alignment.ALLY && !(c instanceof GnollGeomancer)) {
+				if (Dungeon.level.distance(c.pos, Dungeon.hero.pos) > 1) {
+					fieldOfView[Dungeon.hero.pos] = false;
+				}
+			}
 		} else {
 			BArray.setFalse(fieldOfView);
 		}

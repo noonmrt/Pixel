@@ -100,7 +100,8 @@ public abstract class SpecialRoom extends Room {
 
 	//only one special that generates a potion per floor
 	private static final ArrayList<Class<? extends SpecialRoom>> POTION_SPAWN_ROOMS = new ArrayList<>( Arrays.asList(
-			PoolRoom.class, SentryRoom.class, StorageRoom.class, ToxicGasRoom.class, MagicalFireRoom.class, TrapsRoom.class
+			PoolRoom.class, SentryRoom.class, StorageRoom.class, ToxicGasRoom.class, MagicalFireRoom.class, TrapsRoom.class,
+			MausoleumRoom.class
 	) );
 
 	public static ArrayList<Class<? extends Room>> runSpecials = new ArrayList<>();
@@ -135,6 +136,11 @@ public abstract class SpecialRoom extends Room {
 		if (Dungeon.labRoomNeeded()){
 			Dungeon.LimitedDrops.LAB_ROOM.count++;
 			floorSpecials.add(0, LaboratoryRoom.class);
+		} else if (Dungeon.branch == 0 && !Dungeon.bossLevel()
+				&& Dungeon.depth >= 3 && Dungeon.depth <= 19
+				&& Dungeon.LimitedDrops.MOD_SPECIAL_ROOM_COUNT.count < 1
+				&& Random.Float() < 0.15f) {
+			floorSpecials.add(0, Random.Int(2) == 0 ? MausoleumRoom.class : ArmoryTrialRoom.class);
 		}
 	}
 	
@@ -181,6 +187,9 @@ public abstract class SpecialRoom extends Room {
 
 			if (r instanceof WeakFloorRoom){
 				pitNeededDepth = Dungeon.depth + 1;
+			}
+			if (r instanceof MausoleumRoom || r instanceof ArmoryTrialRoom){
+				Dungeon.LimitedDrops.MOD_SPECIAL_ROOM_COUNT.count++;
 			}
 			
 			useType( r.getClass() );

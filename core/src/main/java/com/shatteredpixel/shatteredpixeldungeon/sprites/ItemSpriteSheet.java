@@ -305,7 +305,17 @@ public class ItemSpriteSheet {
 		assignItemRect(LEYLINE_HALBERD, 16, 16);
 	}
 
-	                                                                                    //8 free slots
+	private static final int MOD_WEAPONS    =                               xy(9, 9);   //8 free slots
+	public static final int HOOK_SICKLE     = MOD_WEAPONS+0;
+	public static final int ESTOC           = MOD_WEAPONS+1;
+	public static final int TWIN_AXES       = MOD_WEAPONS+2;
+	public static final int EXECUTIONER_AXE = MOD_WEAPONS+3;
+	static{
+		assignItemRect(HOOK_SICKLE,     15, 15);
+		assignItemRect(ESTOC,           15, 15);
+		assignItemRect(TWIN_AXES,       15, 13);
+		assignItemRect(EXECUTIONER_AXE, 15, 16);
+	}
 
 	private static final int MISSILE_WEP    =                               xy(1, 10);  //16 slots. 3 per tier + bow
 	public static final int SPIRIT_BOW      = MISSILE_WEP+0;
@@ -399,7 +409,19 @@ public class ItemSpriteSheet {
 		assignItemRect(ARMOR_CLERIC,    13, 14);
 	}
 
-	                                                                                    //16 free slots
+	private static final int MOD_ITEMS      =                               xy(1, 13);  //16 free slots
+	public static final int WHETSTONE          = MOD_ITEMS+0;
+	public static final int HEARTY_STEW        = MOD_ITEMS+1;
+	public static final int SMOKE_CANISTER     = MOD_ITEMS+2;
+	public static final int COMPANION_CACHE    = MOD_ITEMS+3;
+	public static final int ADVENTURER_SATCHEL = MOD_ITEMS+4;
+	static{
+		assignItemRect(WHETSTONE,          14, 10);
+		assignItemRect(HEARTY_STEW,        15, 11);
+		assignItemRect(SMOKE_CANISTER,     12, 12);
+		assignItemRect(COMPANION_CACHE,    14, 12);
+		assignItemRect(ADVENTURER_SATCHEL, 14, 12);
+	}
 
 	private static final int WANDS              =                           xy(1, 14);  //16 slots
 	public static final int WAND_MAGIC_MISSILE  = WANDS+0;

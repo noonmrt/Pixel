@@ -45,6 +45,11 @@ public class CampShopkeeper extends Shopkeeper {
 	}
 
 	@Override
+	public String chatText() {
+		return Messages.get(this, Statistics.amuletObtained ? "chat_win" : "chat");
+	}
+
+	@Override
 	public boolean interact(Char c) {
 		if (c != Dungeon.hero) {
 			return true;

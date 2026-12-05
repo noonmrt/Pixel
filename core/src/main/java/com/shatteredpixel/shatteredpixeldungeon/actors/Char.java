@@ -39,6 +39,8 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bless;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ChampionEnemy;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.HeroPerk;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.RareAffix;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Charm;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Chill;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Corrosion;
@@ -388,6 +390,9 @@ public abstract class Char extends Actor {
 		} else if (hit( this, enemy, accMulti, false )) {
 			
 			int dr = Math.round(enemy.drRoll() * AscensionChallenge.statModifier(enemy));
+			for (RareAffix affix : enemy.buffs(RareAffix.class)) {
+				dr += affix.bonusDR();
+			}
 			
 			if (this instanceof Hero){
 				Hero h = (Hero)this;
@@ -448,6 +453,9 @@ public abstract class Char extends Actor {
 
 			for (ChampionEnemy buff : buffs(ChampionEnemy.class)){
 				dmg *= buff.meleeDamageFactor();
+			}
+			for (RareAffix affix : buffs(RareAffix.class)){
+				dmg *= affix.meleeDamageFactor();
 			}
 
 			dmg *= AscensionChallenge.statModifier(this);
@@ -600,6 +608,16 @@ public abstract class Char extends Actor {
 				//TODO enemy.defenseSound? currently miss plays for monks/crab even when they parry
 				Sample.INSTANCE.play(Assets.Sounds.MISS);
 			}
+
+			if (enemy == Dungeon.hero && this != Dungeon.hero
+					&& HeroPerk.has(HeroPerk.Perk.DODGE_COUNTER)
+					&& !isCounterAttacking
+					&& Dungeon.hero.canAttack(this)
+					&& Random.Int(2) == 0) {
+				isCounterAttacking = true;
+				Dungeon.hero.attack(this, 1f, 0, Char.INFINITE_ACCURACY);
+				isCounterAttacking = false;
+			}
 			
 			return false;
 			
@@ -608,6 +626,8 @@ public abstract class Char extends Actor {
 		}
 
 	}
+
+	private static boolean isCounterAttacking = false;
 
 	public static int INFINITE_ACCURACY = 1_000_000;
 	public static int INFINITE_EVASION = 1_000_000;
@@ -665,6 +685,10 @@ public abstract class Char extends Actor {
 		if (defender.buff( Daze.class) != null) defRoll *= 0.5f;
 		for (ChampionEnemy buff : defender.buffs(ChampionEnemy.class)){
 			defRoll *= buff.evasionAndAccuracyFactor();
+		}
+		if (defender == Dungeon.hero && HeroPerk.has(HeroPerk.Perk.LAST_STAND)
+				&& defender.HT > 0 && defender.HP < defender.HT * 0.45f) {
+			defRoll *= 1.20f;
 		}
 		defRoll *= AscensionChallenge.statModifier(defender);
 		if (Dungeon.hero.heroClass != HeroClass.CLERIC
@@ -772,6 +796,9 @@ public abstract class Char extends Actor {
 		if ( buff( Cripple.class ) != null ) speed /= 2f;
 		if ( buff( Stamina.class ) != null) speed *= 1.5f;
 		if ( buff( Adrenaline.class ) != null) speed *= 2f;
+		for (RareAffix affix : buffs(RareAffix.class)){
+			speed *= affix.speedFactor();
+		}
 		if ( buff( Haste.class ) != null) speed *= 3f;
 		if ( buff( Dread.class ) != null) speed *= 2f;
 
