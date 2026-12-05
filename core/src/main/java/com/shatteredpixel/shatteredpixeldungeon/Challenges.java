@@ -36,9 +36,15 @@ public class Challenges {
 	public static final int NO_SCROLLS		    = 64;
 	public static final int CHAMPION_ENEMIES	= 128;
 	public static final int STRONGER_BOSSES 	= 256;
+	public static final int LONE_DELVER       = 512;
+	public static final int ARCANE_DROUGHT    = 1024;
+	public static final int LINGERING_WOUNDS  = 2048;
+	public static final int AFFIX_SURGE       = 4096;
+	public static final int INFLATION         = 8192;
+	public static final int SHADOW_CURSE      = 16384;
 
-	public static final int MAX_VALUE           = 511;
-	public static final int MAX_CHALS           = 9;
+	public static final int MAX_VALUE           = 32767;
+	public static final int MAX_CHALS           = 15;
 
 	public static final String[] NAME_IDS = {
 			"champion_enemies",
@@ -49,11 +55,18 @@ public class Challenges {
 			"no_herbalism",
 			"swarm_intelligence",
 			"darkness",
-			"no_scrolls"
+			"no_scrolls",
+			"lone_delver",
+			"arcane_drought",
+			"lingering_wounds",
+			"affix_surge",
+			"inflation",
+			"shadow_curse"
 	};
 
 	public static final int[] MASKS = {
-			CHAMPION_ENEMIES, STRONGER_BOSSES, NO_FOOD, NO_ARMOR, NO_HEALING, NO_HERBALISM, SWARM_INTELLIGENCE, DARKNESS, NO_SCROLLS
+			CHAMPION_ENEMIES, STRONGER_BOSSES, NO_FOOD, NO_ARMOR, NO_HEALING, NO_HERBALISM, SWARM_INTELLIGENCE, DARKNESS, NO_SCROLLS,
+			LONE_DELVER, ARCANE_DROUGHT, LINGERING_WOUNDS, AFFIX_SURGE, INFLATION, SHADOW_CURSE
 	};
 
 	public static int activeChallenges(){

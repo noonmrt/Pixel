@@ -269,6 +269,10 @@ public class Artifact extends KindofMisc {
 			multiplier *= 1f + (0.2f * ((Hero) target).pointsInTalent(Talent.LIGHT_CLOAK)/3f);
 		}
 
+		if (Dungeon.isChallenged(com.shatteredpixel.shatteredpixeldungeon.Challenges.ARCANE_DROUGHT)){
+			multiplier *= 0.6f;
+		}
+
 		return multiplier;
 	}
 

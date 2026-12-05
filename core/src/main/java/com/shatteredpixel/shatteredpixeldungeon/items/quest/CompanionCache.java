@@ -210,6 +210,9 @@ public class CompanionCache extends Item {
 	 * At most 1 per region and 2 per run.
 	 */
 	public static void maybeSpawn(RegularLevel level, int cell) {
+		if (Dungeon.isChallenged(com.shatteredpixel.shatteredpixeldungeon.Challenges.LONE_DELVER)) {
+			return;
+		}
 		if (level == null || cell == -1 || Dungeon.branch != 0 || Dungeon.bossLevel()) {
 			return;
 		}

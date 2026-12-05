@@ -696,10 +696,11 @@ public class Armor extends EquipableItem {
 		//does not affect levelgen
 		Random.pushGenerator(Random.Long());
 
-			//30% chance to be cursed
+			//30% chance to be cursed (60% under Shadow Curse)
 			//15% chance to be inscribed
+			float curseMult = Dungeon.isChallenged(com.shatteredpixel.shatteredpixeldungeon.Challenges.SHADOW_CURSE) ? 2f : 1f;
 			float effectRoll = Random.Float();
-			if (effectRoll < 0.3f * ParchmentScrap.curseChanceMultiplier()) {
+			if (effectRoll < 0.3f * curseMult * ParchmentScrap.curseChanceMultiplier()) {
 				inscribe(Glyph.randomCurse());
 				cursed = true;
 			} else if (effectRoll >= 1f - (0.15f * ParchmentScrap.enchantChanceMultiplier())){

@@ -174,6 +174,9 @@ public class LostAdventurerNPC extends NPC {
 	 * Spawns at most once per run on Prison (7..9) or Caves (12..14) with 25% chance per eligible floor.
 	 */
 	public static void maybeSpawn(RegularLevel level, int npcCell, int mobCell) {
+		if (Dungeon.isChallenged(com.shatteredpixel.shatteredpixeldungeon.Challenges.LONE_DELVER)) {
+			return;
+		}
 		if (level == null || npcCell == -1 || mobCell == -1 || npcCell == mobCell) {
 			return;
 		}

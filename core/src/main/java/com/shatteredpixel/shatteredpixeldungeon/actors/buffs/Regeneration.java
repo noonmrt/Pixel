@@ -84,6 +84,10 @@ public class Regeneration extends Buff {
 					delay /= SaltCube.healthRegenMultiplier();
 				}
 
+				if (Dungeon.isChallenged(com.shatteredpixel.shatteredpixeldungeon.Challenges.LINGERING_WOUNDS)) {
+					delay *= 3f;
+				}
+
 				partialRegen += 1f / delay;
 
 				if (partialRegen >= 1) {

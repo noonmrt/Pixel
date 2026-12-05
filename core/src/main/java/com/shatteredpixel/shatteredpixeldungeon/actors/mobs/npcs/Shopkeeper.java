@@ -202,7 +202,11 @@ public class Shopkeeper extends NPC {
 
 	//shopkeepers are greedy!
 	public static int sellPrice(Item item){
-		return item.value() * 5 * (Dungeon.depth / 5 + 1);
+		int price = item.value() * 5 * (Dungeon.depth / 5 + 1);
+		if (Dungeon.isChallenged(com.shatteredpixel.shatteredpixeldungeon.Challenges.INFLATION)){
+			price = Math.round(price * 1.8f);
+		}
+		return price;
 	}
 	
 	public static WndBag sell() {

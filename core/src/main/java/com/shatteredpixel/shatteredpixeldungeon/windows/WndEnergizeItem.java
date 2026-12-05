@@ -152,9 +152,14 @@ public class WndEnergizeItem extends WndInfoItem {
 	private static void energize(Item item){
 		Hero hero = Dungeon.hero;
 
+		int gained = item.energyVal();
+		if (Dungeon.isChallenged(com.shatteredpixel.shatteredpixeldungeon.Challenges.ARCANE_DROUGHT)) {
+			gained = Math.max(1, gained / 2);
+		}
+
 		if (ShatteredPixelDungeon.scene() instanceof AlchemyScene){
 
-			Dungeon.energy += item.energyVal();
+			Dungeon.energy += gained;
 			((AlchemyScene) ShatteredPixelDungeon.scene()).createEnergy();
 			if (!item.isIdentified()){
 				((AlchemyScene) ShatteredPixelDungeon.scene()).showIdentify(item);

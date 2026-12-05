@@ -89,6 +89,9 @@ public class Gold extends Item {
 	@Override
 	public Item random() {
 		quantity = Random.IntRange( 30 + Dungeon.depth * 10, 60 + Dungeon.depth * 20 );
+		if (com.shatteredpixel.shatteredpixeldungeon.Dungeon.isChallenged(com.shatteredpixel.shatteredpixeldungeon.Challenges.INFLATION)) {
+			quantity = Math.max(1, Math.round(quantity * 0.65f));
+		}
 		return this;
 	}
 

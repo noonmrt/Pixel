@@ -178,11 +178,7 @@ public enum Catalog {
 	}
 
 	public int totalSeen(){
-		int seenTotal = 0;
-		for (boolean itemSeen : seen.values()){
-			if (itemSeen) seenTotal++;
-		}
-		return seenTotal;
+		return seen.size();
 	}
 
 	static {
@@ -234,7 +230,8 @@ public enum Catalog {
 
 		FOOD.addItems( Food.class, Pasty.class, MysteryMeat.class, ChargrilledMeat.class,
 				StewedMeat.class, FrozenCarpaccio.class, SmallRation.class, Berry.class,
-				SupplyRation.class, Blandfruit.class, PhantomMeat.class, MeatPie.class );
+				SupplyRation.class, Blandfruit.class, PhantomMeat.class, MeatPie.class,
+				com.shatteredpixel.shatteredpixeldungeon.items.food.HeartyStew.class );
 
 		EXOTIC_POTIONS.addItems(ExoticPotion.exoToReg.keySet().toArray(new Class[0]));
 
@@ -260,6 +257,10 @@ public enum Catalog {
 				CorpseDust.class, Embers.class, CeremonialCandle.class, DarkGold.class, EscapeCrystal.class, VaultBeacon.class, DwarfToken.class, ImpStatue.class,
 				GooBlob.class, TengusMask.class, MetalShard.class, KingsCrown.class,
 				LiquidMetal.class, ArcaneResin.class,
+				com.shatteredpixel.shatteredpixeldungeon.items.Whetstone.class,
+				com.shatteredpixel.shatteredpixeldungeon.items.SmokeCanister.class,
+				com.shatteredpixel.shatteredpixeldungeon.items.quest.CompanionCache.class,
+				com.shatteredpixel.shatteredpixeldungeon.items.quest.AdventurerSatchel.class,
 				SealShard.class, BrokenStaff.class, CloakScrap.class, BowFragment.class, BrokenHilt.class, TornPage.class);
 
 	}
@@ -297,7 +298,7 @@ public enum Catalog {
 	public static boolean isSeen(Class<?> cls){
 		for (Catalog cat : values()) {
 			if (cat.seen.containsKey(cls)) {
-				return cat.seen.get(cls);
+				return true;
 			}
 		}
 		return false;

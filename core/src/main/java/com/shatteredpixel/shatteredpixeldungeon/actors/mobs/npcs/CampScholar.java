@@ -76,7 +76,8 @@ public class CampScholar extends NPC {
 			public void call() {
 				if (Statistics.amuletObtained) {
 					GameScene.show(new WndQuest(CampScholar.this, Messages.get(CampScholar.this, "chat_win")));
-				} else if (Dungeon.LimitedDrops.HERO_PERK_CHOSEN.count == 0) {
+				} else if (!com.shatteredpixel.shatteredpixeldungeon.Dungeon.isChallenged(com.shatteredpixel.shatteredpixeldungeon.Challenges.LONE_DELVER)
+						&& Dungeon.LimitedDrops.HERO_PERK_CHOSEN.count == 0) {
 					GameScene.show(new WndOptions(
 							sprite(),
 							Messages.titleCase(name()),

@@ -136,7 +136,8 @@ public abstract class SpecialRoom extends Room {
 		if (Dungeon.labRoomNeeded()){
 			Dungeon.LimitedDrops.LAB_ROOM.count++;
 			floorSpecials.add(0, LaboratoryRoom.class);
-		} else if (Dungeon.branch == 0 && !Dungeon.bossLevel()
+		} else if (!Dungeon.isChallenged(com.shatteredpixel.shatteredpixeldungeon.Challenges.LONE_DELVER)
+				&& Dungeon.branch == 0 && !Dungeon.bossLevel()
 				&& Dungeon.depth >= 3 && Dungeon.depth <= 19
 				&& Dungeon.LimitedDrops.MOD_SPECIAL_ROOM_COUNT.count < 1
 				&& Random.Float() < 0.15f) {

@@ -92,6 +92,9 @@ public class Hunger extends Buff implements Hero.Doom {
 					hungerDelay *= 1.5f;
 				}
 				hungerDelay /= SaltCube.hungerGainMultiplier();
+				if (Dungeon.isChallenged(com.shatteredpixel.shatteredpixeldungeon.Challenges.LINGERING_WOUNDS)){
+					hungerDelay /= 1.25f;
+				}
 
 				float newLevel = level + (1f/hungerDelay);
 				if (newLevel >= STARVING) {

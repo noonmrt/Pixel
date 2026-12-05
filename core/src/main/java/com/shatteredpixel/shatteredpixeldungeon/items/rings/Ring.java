@@ -269,8 +269,9 @@ public class Ring extends KindofMisc {
 		}
 		level(n);
 		
-		//30% chance to be cursed
-		if (Random.Float() < 0.3f) {
+		//30% chance to be cursed (60% under Shadow Curse)
+		float curseChance = Dungeon.isChallenged(com.shatteredpixel.shatteredpixeldungeon.Challenges.SHADOW_CURSE) ? 0.6f : 0.3f;
+		if (Random.Float() < curseChance) {
 			cursed = true;
 		}
 		

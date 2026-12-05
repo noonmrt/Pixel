@@ -59,11 +59,15 @@ public class EnergyCrystal extends Item {
 		Catalog.setSeen(getClass());
 		Statistics.itemTypesDiscovered.add(getClass());
 
-		Dungeon.energy += quantity;
+		int gained = Dungeon.isChallenged(com.shatteredpixel.shatteredpixeldungeon.Challenges.ARCANE_DROUGHT)
+				? Math.max(1, quantity / 2)
+				: quantity;
+
+		Dungeon.energy += gained;
 		//TODO track energy collected maybe? We do already track recipes crafted though..
 
 		GameScene.pickUp( this, pos );
-		hero.sprite.showStatusWithIcon( 0x44CCFF, Integer.toString(quantity), FloatingText.ENERGY );
+		hero.sprite.showStatusWithIcon( 0x44CCFF, Integer.toString(gained), FloatingText.ENERGY );
 		hero.spendAndNext( pickupDelay() );
 
 		Sample.INSTANCE.play( Assets.Sounds.ITEM );

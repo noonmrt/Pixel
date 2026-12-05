@@ -104,7 +104,7 @@ public enum Document {
 	}
 
 	public boolean isPageFound( String page ){
-		return pagesStates.containsKey(page) && pagesStates.get(page) > NOT_FOUND;
+		return pagesStates.containsKey(page);
 	}
 
 	public boolean isPageFound( int pageIdx ){
@@ -112,20 +112,10 @@ public enum Document {
 	}
 
 	public boolean anyPagesFound(){
-		for( Integer val : pagesStates.values()){
-			if (val != NOT_FOUND){
-				return true;
-			}
-		}
-		return false;
+		return !pagesStates.isEmpty();
 	}
 
 	public boolean allPagesFound(){
-		for( Integer val : pagesStates.values()){
-			if (val == NOT_FOUND){
-				return false;
-			}
-		}
 		return true;
 	}
 

@@ -209,11 +209,7 @@ public enum Bestiary {
 	}
 
 	public int totalSeen(){
-		int seenTotal = 0;
-		for (boolean entitySeen : seen.values()){
-			if (entitySeen) seenTotal++;
-		}
-		return seenTotal;
+		return seen.size();
 	}
 
 	static {
@@ -296,7 +292,7 @@ public enum Bestiary {
 	public static boolean isSeen(Class<?> cls){
 		for (Bestiary cat : values()) {
 			if (cat.seen.containsKey(cls)) {
-				return cat.seen.get(cls);
+				return true;
 			}
 		}
 		return false;

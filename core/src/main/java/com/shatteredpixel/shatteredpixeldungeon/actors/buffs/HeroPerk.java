@@ -123,6 +123,18 @@ public class HeroPerk extends Buff {
 	}
 
 	@Override
+	public String iconTextDisplay() {
+		if (perk == Perk.ALCHEMIC_BLADE && alchemicTurns > 0) {
+			return Integer.toString(alchemicTurns);
+		} else if (perk == Perk.HEARTY_VIGOR && vigorTurns > 0) {
+			return Integer.toString(vigorTurns);
+		} else if (perk == Perk.FIELD_EXTRACTION) {
+			return killCounter + "/12";
+		}
+		return "";
+	}
+
+	@Override
 	public String name() {
 		return perkName(perk);
 	}

@@ -83,7 +83,8 @@ public abstract class RareAffix extends Buff {
 		if (m == null || Dungeon.branch != 0 || Dungeon.bossLevel() || Dungeon.depth < 2) {
 			return;
 		}
-		if (m.buff(ChampionEnemy.class) != null) {
+		boolean surge = Dungeon.isChallenged(com.shatteredpixel.shatteredpixeldungeon.Challenges.AFFIX_SURGE);
+		if (!surge && m.buff(ChampionEnemy.class) != null) {
 			return;
 		}
 		if (m.properties().contains(Char.Property.BOSS) || m.properties().contains(Char.Property.MINIBOSS)) {
@@ -92,7 +93,8 @@ public abstract class RareAffix extends Buff {
 		if (m instanceof Crab && Dungeon.scalingDepth() <= 2) {
 			return;
 		}
-		if (Random.Float() >= 0.06f) {
+		float chance = surge ? 0.25f : 0.06f;
+		if (Random.Float() >= chance) {
 			return;
 		}
 

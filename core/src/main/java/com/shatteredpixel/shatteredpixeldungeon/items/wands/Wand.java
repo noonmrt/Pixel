@@ -565,8 +565,9 @@ public abstract class Wand extends Item {
 		level(n);
 		curCharges += n;
 		
-		//30% chance to be cursed
-		if (Random.Float() < 0.3f) {
+		//30% chance to be cursed (60% under Shadow Curse)
+		float curseChance = Dungeon.isChallenged(com.shatteredpixel.shatteredpixeldungeon.Challenges.SHADOW_CURSE) ? 0.6f : 0.3f;
+		if (Random.Float() < curseChance) {
 			cursed = true;
 		}
 
@@ -884,6 +885,10 @@ public abstract class Wand extends Item {
 						&& ((Hero) target).heroClass != HeroClass.CLERIC
 						&& ((Hero) target).hasTalent(Talent.LIGHT_READING)){
 					chargeToGain *= 1f + (0.2f * ((Hero) target).pointsInTalent(Talent.LIGHT_READING)/3f);
+				}
+
+				if (Dungeon.isChallenged(com.shatteredpixel.shatteredpixeldungeon.Challenges.ARCANE_DROUGHT)) {
+					chargeToGain *= 0.6f;
 				}
 
 				partialCharge += chargeToGain;

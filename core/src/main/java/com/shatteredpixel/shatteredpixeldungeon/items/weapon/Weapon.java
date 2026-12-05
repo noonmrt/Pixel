@@ -458,10 +458,11 @@ abstract public class Weapon extends KindOfWeapon {
 		//does not affect levelgen
 		Random.pushGenerator(Random.Long());
 
-			//30% chance to be cursed
+			//30% chance to be cursed (60% under Shadow Curse)
 			//10% chance to be enchanted
+			float curseMult = Dungeon.isChallenged(com.shatteredpixel.shatteredpixeldungeon.Challenges.SHADOW_CURSE) ? 2f : 1f;
 			float effectRoll = Random.Float();
-			if (effectRoll < 0.3f * ParchmentScrap.curseChanceMultiplier()) {
+			if (effectRoll < 0.3f * curseMult * ParchmentScrap.curseChanceMultiplier()) {
 				enchant(Enchantment.randomCurse());
 				cursed = true;
 			} else if (effectRoll >= 1f - (0.1f * ParchmentScrap.enchantChanceMultiplier())){
